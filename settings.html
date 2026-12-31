@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Cài đặt Cat Cursor</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+      margin: 0; padding: 20px;
+      background: #f8fafc; color: #1e293b;
+      user-select: none;
+    }
+    .header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+    .header h2 { margin: 0; font-size: 18px; color: #0f172a; }
+    .card {
+      background: #ffffff; padding: 16px; border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05); margin-bottom: 16px;
+    }
+    .card-title { font-weight: 600; font-size: 14px; margin-bottom: 12px; color: #334155; }
+    .row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .row:last-child { margin-bottom: 0; }
+    .label { font-size: 13px; color: #475569; }
+    input[type="range"] { flex: 1; margin-left: 16px; accent-color: #3b82f6; }
+    .val-display { font-size: 12px; font-weight: bold; width: 40px; text-align: right; color: #2563eb; }
+    
+    /* Toggle Switch */
+    .switch {
+      position: relative; display: inline-block; width: 38px; height: 20px;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #cbd5e1; transition: .3s; border-radius: 20px;
+    }
+    .slider:before {
+      position: absolute; content: ""; height: 14px; width: 14px; left: 3px; bottom: 3px;
+      background-color: white; transition: .3s; border-radius: 50%;
+    }
+    input:checked + .slider { background-color: #3b82f6; }
+    input:checked + .slider:before { transform: translateX(18px); }
+
+    .hotkey-tag {
+      background: #f1f5f9; padding: 4px 8px; border-radius: 6px;
+      font-family: monospace; font-size: 12px; color: #0f172a; border: 1px solid #cbd5e1;
+    }
+
+    /* Dialog khi đóng nút X */
+    #close-dialog {
+      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.4); justify-content: center; align-items: center; z-index: 100;
+    }
+    .dialog-box {
+      background: white; padding: 20px; border-radius: 12px; width: 360px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15); text-align: center;
+    }
+    .dialog-title { font-weight: bold; font-size: 16px; margin-bottom: 10px; }
+    .dialog-desc { font-size: 13px; color: #64748b; margin-bottom: 16px; }
+    .dialog-check { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 12px; color: #475569; margin-bottom: 16px; }
+    .dialog-btns { display: flex; gap: 10px; justify-content: center; }
+    .btn {
+      padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 500;
+      border: none; cursor: pointer;
+    }
+    .btn-primary { background: #3b82f6; color: white; }
+    .btn-secondary { background: #cbd5e1; color: #1e293b; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <svg width="24" height="24" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="32" cy="32" r="28" fill="#3b82f6"/>
+      <path d="M22 42 C12 42, 12 24, 20 24" fill="none" stroke="#fff" stroke-width="4"/>
+      <circle cx="34" cy="24" r="12" fill="#fff"/>
+    </svg>
+    <h2>Cài đặt Cat Cursor - Bé mèo nhà</h2>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Kích thước & Tốc độ</div>
+    <div class="row">
+      <span class="label">Kích thước mèo</span>
+      <input type="range" id="size-slider" min="32" max="128" step="4">
+      <span class="val-display" id="size-val">64px</span>
+    </div>
+    <div class="row">
+      <span class="label">Tốc độ theo chuột</span>
+      <input type="range" id="speed-slider" min="3" max="20" step="1">
+      <span class="val-display" id="speed-val">8</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Tính năng & Hiệu ứng</div>
+    <div class="row">
+      <span class="label">Hiện bé mèo ngoài màn hình</span>
+      <label class="switch">
+        <input type="checkbox" id="toggle-show">
+        <span class="slider"></span>
+      </label>
+    </div>
+    <div class="row">
+      <span class="label">Giơ tay đập khi click chuột</span>
+      <label class="switch">
+        <input type="checkbox" id="toggle-click">
+        <span class="slider"></span>
+      </label>
+    </div>
+    <div class="row">
+      <span class="label">Thay đổi con trỏ chuột (Bàn chân mèo)</span>
+      <label class="switch">
+        <input type="checkbox" id="toggle-cursor">
+        <span class="slider"></span>
+      </label>
+    </div>
+    <div class="row">
+      <span class="label">Khởi động cùng Windows</span>
+      <label class="switch">
+        <input type="checkbox" id="toggle-autostart">
+        <span class="slider"></span>
+      </label>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Phím tắt toàn hệ thống</div>
+    <div class="row">
+      <span class="label">Ẩn / Hiện bé mèo</span>
+      <span class="hotkey-tag">Ctrl + Alt + M</span>
+    </div>
+    <div class="row">
+      <span class="label">Thoát ứng dụng</span>
+      <span class="hotkey-tag">Ctrl + Alt + Q</span>
+    </div>
+  </div>
+
+  <!-- Hộp thoại khi bấm X -->
+  <div id="close-dialog">
+    <div class="dialog-box">
+      <div class="dialog-title">Bạn muốn làm gì?</div>
+      <div class="dialog-desc">Khi đóng cửa sổ Cài đặt, bạn muốn tiếp tục để mèo chạy ngầm hay thoát hẳn?</div>
+      <div class="dialog-check">
+        <input type="checkbox" id="dont-ask">
+        <label for="dont-ask">Nhớ lựa chọn này, lần sau không hỏi lại</label>
+      </div>
+      <div class="dialog-btns">
+        <button class="btn btn-primary" onclick="closeChoice('tray')">Chạy ngầm</button>
+        <button class="btn btn-secondary" onclick="closeChoice('quit')">Tắt hẳn app</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const { ipcRenderer } = require('electron');
+
+    const sizeSlider = document.getElementById('size-slider');
+    const sizeVal = document.getElementById('size-val');
+    const speedSlider = document.getElementById('speed-slider');
+    const speedVal = document.getElementById('speed-val');
+    const toggleShow = document.getElementById('toggle-show');
+    const toggleClick = document.getElementById('toggle-click');
+    const toggleCursor = document.getElementById('toggle-cursor');
+    const toggleAutostart = document.getElementById('toggle-autostart');
+    const closeDialog = document.getElementById('close-dialog');
+    const dontAsk = document.getElementById('dont-ask');
+
+    let currentSettings = ipcRenderer.sendSync('get-settings');
+
+    function applyUI(settings) {
+      sizeSlider.value = settings.catSize;
+      sizeVal.textContent = `${settings.catSize}px`;
+      speedSlider.value = settings.catSpeed;
+      speedVal.textContent = settings.catSpeed;
+      toggleShow.checked = settings.showCat;
+      toggleClick.checked = settings.clickEffect;
+      toggleCursor.checked = settings.customCursor;
+      toggleAutostart.checked = settings.autoStart;
+    }
+
+    applyUI(currentSettings);
+
+    function update() {
+      const newSettings = {
+        catSize: parseInt(sizeSlider.value),
+        catSpeed: parseInt(speedSlider.value),
+        showCat: toggleShow.checked,
+        clickEffect: toggleClick.checked,
+        customCursor: toggleCursor.checked,
+        autoStart: toggleAutostart.checked
+      };
+      sizeVal.textContent = `${newSettings.catSize}px`;
+      speedVal.textContent = newSettings.catSpeed;
+      ipcRenderer.send('update-settings', newSettings);
+    }
+
+    sizeSlider.addEventListener('input', update);
+    speedSlider.addEventListener('input', update);
+    toggleShow.addEventListener('change', update);
+    toggleClick.addEventListener('change', update);
+    toggleCursor.addEventListener('change', update);
+    toggleAutostart.addEventListener('change', update);
+
+    ipcRenderer.on('show-close-dialog', () => {
+      closeDialog.style.display = 'flex';
+    });
+
+    function closeChoice(action) {
+      ipcRenderer.send('handle-close-choice', {
+        action: action,
+        remember: dontAsk.checked
+      });
+      closeDialog.style.display = 'none';
+    }
+  </script>
+</body>
+</html>
