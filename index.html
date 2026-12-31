@@ -1,0 +1,175 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Cat Cursor</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: transparent;
+      user-select: none;
+    }
+    #cat {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 64px;
+      height: 64px;
+      pointer-events: none;
+      transform-origin: center center;
+      will-change: transform;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.28));
+    }
+    .state-walk #cat-body { animation: bounce 0.28s infinite alternate ease-in-out; }
+    .state-run #cat-body { animation: bounce 0.14s infinite alternate ease-in-out; }
+    .state-shake #cat-body { animation: dizzy 0.12s infinite linear; }
+    .state-sleep #cat-body { animation: breathe 1.8s infinite ease-in-out; }
+    #tail { transform-origin: 18px 40px; animation: wag 1.2s infinite ease-in-out; }
+    .state-sleep #tail { animation: wag 3s infinite ease-in-out; }
+    #zzz {
+      position: fixed;
+      font-family: Arial, sans-serif;
+      font-weight: bold;
+      font-size: 14px;
+      color: #333;
+      text-shadow: 0 0 3px #fff;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .sleeping #zzz { animation: floatZzz 2s infinite ease-in-out; }
+    @keyframes bounce { from { transform: translateY(0px); } to { transform: translateY(-6px); } }
+    @keyframes dizzy {
+      0% { transform: rotate(-10deg) scale(1.05); }
+      50% { transform: rotate(10deg) scale(0.95); }
+      100% { transform: rotate(-10deg) scale(1.05); }
+    }
+    @keyframes breathe {
+      0%, 100% { transform: scaleY(0.88) translateY(5px); }
+      50% { transform: scaleY(0.96) translateY(3px); }
+    }
+    @keyframes wag {
+      0%, 100% { transform: rotate(-12deg); }
+      50% { transform: rotate(18deg); }
+    }
+    @keyframes floatZzz {
+      0% { opacity: 0; transform: translate(0, 0) scale(0.8); }
+      30% { opacity: 1; }
+      100% { opacity: 0; transform: translate(12px, -20px) scale(1.2); }
+    }
+  </style>
+</head>
+<body>
+  <div id="cat" class="state-idle">
+    <svg id="cat-body" viewBox="0 0 64 64" width="64" height="64" xmlns="http://www.w3.org/2000/svg">
+      <path id="tail" d="M18 42 C6 42, 6 24, 15 24" fill="none" stroke="#1e1e1e" stroke-width="5" stroke-linecap="round"/>
+      <ellipse cx="32" cy="40" rx="16" ry="13" fill="#1e1e1e"/>
+      <ellipse cx="22" cy="51" rx="5" ry="3.5" fill="#1e1e1e"/>
+      <ellipse cx="42" cy="51" rx="5" ry="3.5" fill="#1e1e1e"/>
+      <circle cx="34" cy="24" r="13" fill="#1e1e1e"/>
+      <polygon points="23,18 22,6 31,14" fill="#1e1e1e"/>
+      <polygon points="45,18 46,6 37,14" fill="#1e1e1e"/>
+      <polygon points="25,16 24.5,10 29,14" fill="#f2a6b3"/>
+      <polygon points="43,16 43.5,10 39,14" fill="#f2a6b3"/>
+      <g id="eyes-open">
+        <circle cx="29" cy="23" r="2.2" fill="#fff"/>
+        <circle cx="39" cy="23" r="2.2" fill="#fff"/>
+      </g>
+      <g id="eyes-closed" style="display:none;">
+        <path d="M26.5 23.5 Q29 26 31.5 23.5" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        <path d="M36.5 23.5 Q39 26 41.5 23.5" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      </g>
+      <g id="eyes-dizzy" style="display:none;">
+        <path d="M27 21 L31 25 M31 21 L27 25" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M37 21 L41 25 M41 21 L37 25" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+      </g>
+      <polygon points="34,26 32.5,28 35.5,28" fill="#f2a6b3"/>
+    </svg>
+  </div>
+  <div id="zzz">Zzz</div>
+
+  <script>
+    const { ipcRenderer } = require('electron');
+    const catEl = document.getElementById('cat');
+    const zzzEl = document.getElementById('zzz');
+    const eyesOpen = document.getElementById('eyes-open');
+    const eyesClosed = document.getElementById('eyes-closed');
+    const eyesDizzy = document.getElementById('eyes-dizzy');
+
+    let targetX = window.innerWidth / 2;
+    let targetY = window.innerHeight / 2;
+    let catX = targetX;
+    let catY = targetY;
+    let facing = 1;
+    let lastMouseMoveTime = Date.now();
+    let prevTargetX = targetX;
+    let prevTargetY = targetY;
+    let shakeEnergy = 0;
+
+    ipcRenderer.on('cursor-move', (event, pos) => {
+      const moveSpeed = Math.hypot(pos.x - prevTargetX, pos.y - prevTargetY);
+      if (moveSpeed > 2) {
+        lastMouseMoveTime = Date.now();
+        if (moveSpeed > 65) shakeEnergy = Math.min(100, shakeEnergy + 20);
+      }
+      targetX = pos.x;
+      targetY = pos.y;
+      prevTargetX = pos.x;
+      prevTargetY = pos.y;
+    });
+
+    function setEyes(mode) {
+      eyesOpen.style.display = mode === 'open' ? 'block' : 'none';
+      eyesClosed.style.display = mode === 'closed' ? 'block' : 'none';
+      eyesDizzy.style.display = mode === 'dizzy' ? 'block' : 'none';
+    }
+
+    function update() {
+      const idleMs = Date.now() - lastMouseMoveTime;
+      const destX = targetX + (facing * -28);
+      const destY = targetY + 18;
+      const dx = destX - catX;
+      const dy = destY - catY;
+      const dist = Math.hypot(dx, dy);
+
+      const ease = dist > 200 ? 0.14 : 0.08;
+      catX += dx * ease;
+      catY += dy * ease;
+
+      if (Math.abs(targetX - catX) > 10) facing = targetX >= catX ? 1 : -1;
+      shakeEnergy = Math.max(0, shakeEnergy - 2);
+
+      catEl.className = '';
+      document.body.classList.remove('sleeping');
+
+      if (shakeEnergy > 40) {
+        catEl.classList.add('state-shake');
+        setEyes('dizzy');
+      } else if (dist > 120) {
+        catEl.classList.add('state-run');
+        setEyes('open');
+      } else if (dist > 12) {
+        catEl.classList.add('state-walk');
+        setEyes('open');
+      } else if (idleMs > 4000) {
+        catEl.classList.add('state-sleep');
+        document.body.classList.add('sleeping');
+        setEyes('closed');
+      } else {
+        catEl.classList.add('state-idle');
+        setEyes('open');
+      }
+
+      catEl.style.transform = `translate(${catX - 32}px, ${catY - 32}px) scaleX(${facing})`;
+      zzzEl.style.left = `${catX + 18}px`;
+      zzzEl.style.top = `${catY - 38}px`;
+
+      requestAnimationFrame(update);
+    }
+
+    update();
+  </script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+﻿{
+  "name": "cat-cursor-app",
+  "version": "1.0.0",
+  "description": "Con meo chay theo chuot tren man hinh Windows",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.catcursor.app",
+    "productName": "CatCursor",
+    "win": {
+      "target": "portable"
+    }
+  }
+}
